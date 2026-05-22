@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Portal · Serenity Salon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700&family=Quicksand:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --primary-mauve: #4a3c4f;
+        --rose-gold: #cba863;
+        --deep-rose: #c27f9b;
+        --text-muted: #8e7d8e;
+        --glass-white: rgba(255, 255, 255, 0.55);
+        --card-shadow: 0 12px 30px rgba(194, 127, 155, 0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        min-height: 100vh;
+        font-family: 'Quicksand', sans-serif;
+        background: radial-gradient(circle at top left, #fce4ec 0%, #f3e5f5 100%);
+        color: var(--primary-mauve);
+        overflow-x: hidden;
+    }
+
+    /* --- Background & Navigation --- */
+    .bg-orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.5; animation: float 20s infinite alternate ease-in-out; }
+    .orb-1 { width: 500px; height: 500px; background: #f8bbd0; top: -100px; left: -100px; }
+    .orb-2 { width: 450px; height: 450px; background: #e1bee7; bottom: -50px; right: -50px; animation-delay: 4s; }
+    @keyframes float { from { transform: translate(0,0); } to { transform: translate(40px, 40px); } }
+
+    nav {
+        position: sticky; top: 0; z-index: 100;
+        backdrop-filter: blur(25px);
+        background: rgba(255, 255, 255, 0.7);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+        padding: 0 3.5rem; height: 110px;
+        display: grid; 
+        grid-template-columns: 1fr auto 1fr; 
+        align-items: center;
+    }
+    .nav-left { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: #2d1f2c; letter-spacing: 2px; justify-self: start; }
+    .nav-center { font-size: 0.8rem; font-weight: 700; letter-spacing: 5px; color: var(--text-muted); text-transform: uppercase; justify-self: center; }
+    
+    .nav-right { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 15px; }
+    .logout-btn, .nav-link { 
+        text-decoration: none; color: var(--deep-rose); font-weight: 700; font-size: 0.85rem; 
+        transition: color 0.3s ease; 
+    }
+    .logout-btn:hover, .nav-link:hover { color: #000000; }
+
+    .page { position: relative; z-index: 10; max-width: 1600px; margin: 0 auto; padding: 2rem; }
+
+    /* --- Stats Section --- */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2.5rem; }
+    .stat-card {
+        background: var(--glass-white); backdrop-filter: blur(12px);
+        padding: 1.5rem; border-radius: 25px; text-align: center;
+        border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: var(--card-shadow);
+    }
+    .stat-number { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; color: var(--deep-rose); }
+    .stat-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 1px; color: var(--text-muted); text-transform: uppercase; }
+
+    /* --- THREE COLUMN GRID --- */
+    .admin-layout {
+        display: grid;
+        grid-template-columns: 320px 1fr 320px;
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    .panel {
+        background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(20px);
+        border-radius: 35px; padding: 1.8rem;
+        border: 1px solid white; box-shadow: var(--card-shadow);
+    }
+    .panel-title {
+        font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700;
+        margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;
+    }
+    .panel-title::after { content: ""; height: 2px; width: 30px; background: var(--rose-gold); display: block; }
+
+    /* --- Forms --- */
+    .admin-form label {
+        display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+        color: var(--text-muted); margin: 12px 0 4px 5px;
+    }
+    .admin-form input, .admin-form select, .admin-form textarea {
+        width: 100%; padding: 10px 15px; border-radius: 12px;
+        border: 1px solid rgba(194, 127, 155, 0.15); background: white;
+        font-family: 'Quicksand', sans-serif; font-size: 0.85rem;
+    }
+    .btn-submit {
+        width: 100%; margin-top: 15px; padding: 12px;
+        background: var(--deep-rose); color: white; border-radius: 12px;
+        font-size: 0.8rem; font-weight: 700; border: none; cursor: pointer;
+    }
+
+    /* --- Lists --- */
+    .scroll-list { margin-top: 1.5rem; max-height: 400px; overflow-y: auto; padding-right: 5px; }
+    .scroll-list::-webkit-scrollbar { width: 4px; }
+    .scroll-list::-webkit-scrollbar-thumb { background: var(--rose-gold); border-radius: 10px; }
+
+    .mini-item {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 12px; background: rgba(255,255,255,0.7); border-radius: 15px; margin-bottom: 10px;
+        font-size: 0.8rem; font-weight: 600;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    
+    .appt-card {
+        background: white; border-radius: 20px; padding: 1.2rem; margin-bottom: 1rem;
+        display: flex; justify-content: space-between; align-items: center;
+        box-shadow: var(--card-shadow);
+    }
+
+    .empty-msg {
+        text-align: center; padding: 3rem; color: var(--text-muted);
+        font-style: italic; font-size: 0.85rem;
+    }
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+</div>
+
+<nav>
+    <div class="nav-left">SERENITY</div>
+    <div class="nav-center">Executive Portal</div>
+    <div class="nav-right">
+        <a th:href="@{/logout}" class="logout-btn">LOGOUT</a>
+        <a th:href="@{/admin/user-management}" class="nav-link">USER MANAGEMENT</a>
+    </div>
+</nav>
+
+<div class="page">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number" th:text="${totalBookings}">0</div>
+            <div class="stat-label">Total Volume</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" th:text="${revenue}">LKR 0</div>
+            <div class="stat-label">Est. Revenue</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" th:text="${pendingActions}">0</div>
+            <div class="stat-label">Queue Items</div>
+        </div>
+    </div>
+
+    <div class="admin-layout">
+        
+        <aside class="panel">
+            <h2 class="panel-title">Service Menu</h2>
+            <form th:action="@{/admin/add-service}" method="post" class="admin-form">
+                <label>Name</label>
+                <input type="text" name="name" required>
+                
+                <label>Description</label>
+                <textarea name="description" rows="2" required></textarea>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label>Category</label>
+                        <select name="category">
+                            <option value="Hair">Hair</option>
+                            <option value="Skin">Skin</option>
+                            <option value="Nails">Nails</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Price</label>
+                        <input type="number" name="price" required>
+                    </div>
+                </div>
+                
+                <label>Emoji & Duration</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <select name="emoji">
+                        <option value="✂️">✂️ Haircut</option>
+                        <option value="🌸">🌸 Skin Care</option>
+                        <option value="💅">💅 Nails</option>
+                        <option value="✨">✨ Styling</option>
+                        <option value="🧖‍♀️">🧖‍♀️ Facial</option>
+                        <option value="🎨">🎨 Coloring</option>
+                    </select>
+                    <select name="duration">
+                        <option value="15 mins">15 mins</option>
+                        <option value="30 mins">30 mins</option>
+                        <option value="45 mins">45 mins</option>
+                        <option value="60 mins">60 mins</option>
+                        <option value="90 mins">90 mins</option>
+                        <option value="2 hrs">2 hrs</option>
+                        <option value="3 hrs">3 hrs</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-submit">Add Service ✦</button>
+            </form>
+
+            <div class="scroll-list" th:if="${allServices != null}">
+                <div th:each="svc : ${allServices}" class="mini-item">
+                    <span th:text="${svc.emoji + ' ' + svc.name}"></span>
+                    <form th:action="@{/admin/delete-service}" method="post">
+                        <input type="hidden" name="id" th:value="${svc.id}">
+                        <button type="submit" style="background:none; border:none; color:#d32f2f; cursor:pointer;">✕</button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <main class="panel">
+            <h2 class="panel-title">Appointment Ledger</h2>
+            
+            <div th:if="${allAppointments != null}">
+                <div th:each="appt : ${allAppointments}" class="appt-card">
+                    <div>
+                        <div style="font-weight: 700; display: flex; align-items: center; gap: 10px;">
+                            <span th:text="${appt.customerName}">Customer</span>
+                            <span th:if="${appt.status == 'PENDING'}" style="background: #fff3e0; color: #ef6c00; font-size: 0.6rem; padding: 2px 8px; border-radius: 10px; text-transform: uppercase;">● Pending</span>
+                            <span th:if="${appt.status == 'CONFIRMED'}" style="background: #e8f5e9; color: #2e7d32; font-size: 0.6rem; padding: 2px 8px; border-radius: 10px; text-transform: uppercase;">● Confirmed</span>
+                            <span th:if="${appt.status == 'CANCELLED'}" style="background: #ffebee; color: #c62828; font-size: 0.6rem; padding: 2px 8px; border-radius: 10px; text-transform: uppercase;">● Cancelled</span>
+                        </div>
+                        <div style="font-size: 0.85rem; font-weight: 600; color: var(--primary-mauve); margin-top: 4px;" th:text="${appt.serviceName}">Service</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);" th:text="${appt.appointmentDate + ' at ' + appt.appointmentTime}">Date</div>
+                    </div>
+                    
+                    <div style="text-align: right; display: flex; gap: 8px;">
+                        <form th:if="${appt.status == 'PENDING'}" th:action="@{/admin/confirm-appointment}" method="post">
+                            <input type="hidden" name="id" th:value="${appt.id}" />
+                            <button type="submit" style="background:#e8f5e9; color:#2e7d32; border:none; padding: 5px 10px; border-radius: 8px; cursor:pointer; font-size: 0.7rem; font-weight: 700;">Confirm</button>
+                        </form>
+                        
+                        <form th:if="${appt.status == 'PENDING'}" th:action="@{/admin/cancel-appointment}" method="post">
+                            <input type="hidden" name="id" th:value="${appt.id}" />
+                            <button type="submit" style="background:#fff3e0; color:#ef6c00; border:none; padding: 5px 10px; border-radius: 8px; cursor:pointer; font-size: 0.7rem; font-weight: 700;">Cancel</button>
+                        </form>
+
+                        <form th:action="@{/admin/delete-appointment}" method="post">
+                            <input type="hidden" name="id" th:value="${appt.id}" />
+                            <button type="submit" style="background:#ffebee; color:#c62828; border:none; padding: 5px 10px; border-radius: 8px; cursor:pointer; font-size: 0.7rem;">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${allAppointments == null or #lists.isEmpty(allAppointments)}" class="empty-msg">
+                <p>No active bookings currently in the ledger.</p>
+            </div>
+        </main>
+
+        <aside class="panel">
+            <h2 class="panel-title">Manage Staff</h2>
+            <form th:action="@{/employees/add-employee}" method="post" class="admin-form">
+                <label>Employee Name</label>
+                <input type="text" name="username" placeholder="Full Name" required>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label>Email</label>
+                        <input type="email" name="email" placeholder="staff@salon.com" required>
+                    </div>
+                    <div>
+                        <label>Phone</label>
+                        <input type="text" name="phoneNumber" placeholder="0712345678" maxlength="10" pattern="\d{10}" required>
+                    </div>
+                </div>
+
+                <label>Specialization</label>
+                <select name="specialization">
+                    <option value="Hair Stylist">Hair Stylist</option>
+                    <option value="Skin Specialist">Skin Specialist</option>
+                    <option value="Nail Artist">Nail Artist</option>
+                    <option value="Senior Stylist">Senior Stylist</option>
+                    <option value="Makeup Artist">Makeup Artist</option>
+                </select>
+
+                <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px;">
+                    <div>
+                        <label>Working Hours</label>
+                        <select name="availability">
+                            <option value="08:00 AM - 05:00 PM">08:00 AM - 05:00 PM</option>
+                            <option value="09:00 AM - 06:00 PM">09:00 AM - 06:00 PM</option>
+                            <option value="10:00 AM - 07:00 PM">10:00 AM - 07:00 PM</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Experience</label>
+                        <select name="experienceYears">
+                            <option value="1">1 Year</option>
+                            <option value="2">2 Years</option>
+                            <option value="3">3 Years</option>
+                            <option value="4">4 Years</option>
+                            <option value="5">5+ Years</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit" style="background: var(--rose-gold);">Add Staff ✦</button>
+            </form>
+
+            <div class="scroll-list" th:if="${allEmployees != null}">
+                <h4 class="stat-label" style="margin: 20px 0 10px;">Active Staff</h4>
+                
+                <div th:each="emp : ${allEmployees}" class="mini-item" style="border-left: 3px solid var(--rose-gold); flex-direction: column; align-items: flex-start; gap: 4px;">
+                    <div style="display: flex; justify-content: space-between; width: 100%;">
+                        <span th:text="${emp.username}" style="font-size: 0.85rem; font-weight: 700;">Name</span>
+                        <form th:action="@{/employees/delete-employee}" method="post">
+                            <input type="hidden" name="id" th:value="${emp.userID}">
+                            <button type="submit" style="background:none; border:none; color:#d32f2f; cursor:pointer; font-weight: bold;">✕</button>
+                        </form>
+                    </div>
+                    <div style="font-size: 0.65rem; color: var(--text-muted);">
+                        <span th:text="${emp.specialization}">Role</span> • <span th:text="${emp.experienceYears + ' Yrs'}">Exp</span>
+                    </div>
+                    <div style="font-size: 0.6rem; color: var(--deep-rose); font-weight: 600;">
+                        <span th:text="${emp.email}">Email</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div th:if="${allEmployees == null or #lists.isEmpty(allEmployees)}" style="text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.75rem; font-style: italic;">
+                <p>No staff members registered yet.</p>
+            </div>
+        </aside>
+
+    </div>
+</div>
+
+</body>
+</html>

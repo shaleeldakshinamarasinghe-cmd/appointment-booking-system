@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Services · Serenity Salon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ── Variables & Reset ── */
+        :root {
+            --primary: #2d1f2c;
+            --primary-light: #3d2b3a;
+            --accent: #e8b4c8;
+            --accent-secondary: #c9a8cf;
+            --text: #1a1218;
+            --text-secondary: #5a4a55;
+            --text-muted: #8a7a85;
+            --border: rgba(232, 180, 200, 0.35);
+            --shadow-lg: 0 8px 32px rgba(120, 60, 90, 0.12);
+            --radius-lg: 20px;
+            --deep-rose: #c27f9b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(145deg, #fce4ec 0%, #f8d0e0 50%, #f0e0ec 100%);
+            background-attachment: fixed;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* ── Mesh Background ── */
+        .mesh-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .mesh-orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.6; animation: meshFloat 20s infinite ease-in-out; }
+        .mesh-orb-1 { width: 700px; height: 700px; background: radial-gradient(circle, rgba(244, 181, 201, 0.7), transparent); top: -250px; right: -150px; }
+        .mesh-orb-2 { width: 600px; height: 600px; background: radial-gradient(circle, rgba(209, 178, 216, 0.6), transparent); bottom: -200px; left: -150px; animation-delay: -5s; }
+        @keyframes meshFloat { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(-30px, 20px); } }
+
+        /* ── Navigation ── */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            backdrop-filter: blur(20px); background: rgba(255, 250, 252, 0.85);
+            border-bottom: 1px solid var(--border); padding: 0 2.5rem; height: 70px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 600; color: var(--primary); }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { text-decoration: none; color: var(--text-secondary); font-size: 0.875rem; transition: 0.3s; }
+        .nav-links a.active { color: var(--primary); font-weight: 600; border-bottom: 2px solid var(--accent); }
+        
+        /* Updated Logout Styling */
+        .nav-logout { 
+            background: none; 
+            border: none; 
+            cursor: pointer; 
+            color: var(--deep-rose); 
+            font-weight: 700; 
+            font-size: 0.85rem; 
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+            transition: color 0.3s;
+        }
+        .nav-logout:hover { color: #000000; }
+
+        /* ── Hero & Layout ── */
+        .hero { padding: 120px 2.5rem 3rem; max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: 3rem; color: var(--primary); }
+        .hero em { font-style: italic; color: #b87a96; }
+
+        .filter-section { max-width: 1200px; margin: 0 auto 2rem; padding: 0 2.5rem; position: relative; z-index: 1; }
+        .filter-pill { padding: 0.6rem 1.25rem; border-radius: 50px; border: 1px solid white; background: rgba(255,255,255,0.3); cursor: pointer; margin-right: 5px; transition: 0.3s; }
+        .filter-pill.active { background: white; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+
+        .services-section { max-width: 1200px; margin: 0 auto; padding: 0 2.5rem 4rem; position: relative; z-index: 1; }
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+        .service-card { 
+            background: rgba(255,255,255,0.7); backdrop-filter: blur(10px); padding: 1.5rem; 
+            border-radius: var(--radius-lg); border: 1px solid var(--border); cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .service-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+        .svc-price { font-family: 'Playfair Display', serif; font-weight: 700; color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="mesh-bg">
+    <div class="mesh-orb mesh-orb-1"></div>
+    <div class="mesh-orb mesh-orb-2"></div>
+</div>
+
+<nav>
+    <div class="nav-logo">SERENITY</div>
+    <ul class="nav-links">
+        <li><a class="active">Services</a></li>
+        <li><a th:href="@{/myappointments}">My Appointments</a></li>
+    </ul>
+    <div class="nav-user">
+        <a th:href="@{/logout}" style="text-decoration:none;">
+            <button type="button" class="nav-logout">LOGOUT</button>
+        </a>
+    </div>
+</nav>
+
+<header class="hero">
+    <h1>Book your next <em>indulgence</em></h1>
+    <p>Premium salon and spa treatments designed for your wellness.</p>
+</header>
+
+<section class="filter-section">
+    <div class="filters">
+        <button class="filter-pill active" onclick="filterCat('all',this)">All</button>
+        <button class="filter-pill" onclick="filterCat('Hair',this)">Hair</button>
+        <button class="filter-pill" onclick="filterCat('Skin',this)">Skin</button>
+        <button class="filter-pill" onclick="filterCat('Nails',this)">Nails</button>
+    </div>
+</section>
+
+<main class="services-section">
+    <div class="services-grid" id="main-content">
+    </div>
+</main>
+
+<script th:inline="javascript">
+    const services = /*[[${allServices}]]*/ [];
+
+    function renderServices(filter) {
+        const container = document.getElementById('main-content');
+        
+        const filtered = filter === 'all' 
+            ? services 
+            : services.filter(s => s.category === filter);
+        
+        if (filtered.length === 0) {
+            container.innerHTML = `<p style="grid-column: 1/-1; text-align: center; padding: 2rem; color: #8a7a85;">No services found in this category.</p>`;
+            return;
+        }
+
+        container.innerHTML = filtered.map(s => `
+            <div class="service-card" onclick="bookService('${s.name}')">
+                <div style="font-size: 2rem; margin-bottom: 10px;">${s.emoji}</div>
+                <h3 style="margin-bottom: 5px;">${s.name}</h3>
+                <p style="font-size: 0.85rem; color: #5a4a55; margin-bottom: 15px; height: 40px; overflow: hidden;">${s.description || 'Professional salon service'}</p>
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 10px;">
+                    <span style="font-size: 0.75rem; color: #8a7a85;">${s.duration}</span>
+                    <span class="svc-price">LKR ${s.price.toLocaleString()}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function filterCat(cat, btn) {
+        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        renderServices(cat);
+    }
+
+    function bookService(serviceName) {
+        window.location.href = '/book?service=' + encodeURIComponent(serviceName);
+    }
+
+    renderServices('all');
+</script>
+
+</body>
+</html>

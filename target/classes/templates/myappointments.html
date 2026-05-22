@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Schedule · Serenity Salon</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2d1f2c;
+            --accent: #e8b4c8;
+            --border: rgba(232, 180, 200, 0.3);
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(145deg, #fce4ec, #f0e0ec);
+            min-height: 100vh; margin: 0; padding: 40px 20px;
+            color: var(--primary);
+        }
+        .container {
+            max-width: 900px; margin: 0 auto;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px);
+            border-radius: 24px; padding: 40px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 30px; }
+        
+        .appt-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .appt-table th { text-align: left; padding: 15px; border-bottom: 2px solid var(--accent); color: #8a7a85; font-size: 0.85rem; text-transform: uppercase; }
+        .appt-table td { padding: 20px 15px; border-bottom: 1px solid var(--border); }
+        
+        .service-name { font-weight: 600; display: block; }
+        .appt-date { font-size: 0.9rem; color: #5a4a55; }
+        
+        .status-badge {
+            padding: 6px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 700;
+            background: #e8f5e4; color: #4CAF50; /* Default to Green/Confirmed */
+        }
+
+        .no-data { text-align: center; padding: 40px; color: #8a7a85; }
+        .btn-back {
+            display: inline-block; margin-top: 30px; padding: 12px 24px;
+            background: var(--primary); color: white; text-decoration: none;
+            border-radius: 12px; font-weight: 600; transition: 0.3s;
+        }
+        .btn-back:hover { background: var(--accent); color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Your Schedule</h1>
+    
+    <div th:if="${#lists.isEmpty(allAppointments)}" class="no-data">
+        <p>You haven't booked any indulgences yet.</p>
+        <a href="/services" class="btn-back">Browse Services</a>
+    </div>
+
+    <table th:if="${!#lists.isEmpty(allAppointments)}" class="appt-table">
+        <thead>
+            <tr>
+                <th>Treatment</th>
+                <th>Date & Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="appt : ${allAppointments}">
+                <td>
+                    <span class="service-name" th:text="${appt.serviceName}">Balayage</span>
+                    <span style="font-size: 0.8rem; color: #8a7a85;" th:text="'Ref: #SRN-' + ${appt.id}">#SRN-1</span>
+                </td>
+                <td>
+                    <div class="appt-date" th:text="${appt.appointmentDate}">2024-05-20</div>
+                    <div style="font-size: 0.8rem;" th:text="${appt.appointmentTime}">14:00</div>
+                </td>
+                <td>
+                    <span class="status-badge" th:text="${appt.status}" 
+                          th:style="${appt.status == 'CANCELLED' ? 'background: #ffebee; color: #c62828;' : ''}">CONFIRMED</span>
+                </td>
+                <td>
+                    <span style="color: #ccc; cursor: not-allowed; font-size: 0.8rem;">Manage</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a th:if="${!#lists.isEmpty(allAppointments)}" href="/services" class="btn-back">Book Another Service</a>
+</div>
+
+</body>
+</html>
